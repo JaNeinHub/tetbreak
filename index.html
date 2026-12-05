@@ -3,140 +3,188 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#12131b">
+  <meta name="theme-color" content="#0b0d17">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="TetBreak">
-  <title>TetBreak</title>
+  <meta name="apple-mobile-web-app-title" content="TetBreak 3D">
+  <title>TetBreak 3D</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-  <style>
-    :root {
-      /* Safe-area insets. The Android shell may override these with real pixel values. */
-      --sat: env(safe-area-inset-top, 0px);
-      --sar: env(safe-area-inset-right, 0px);
-      --sab: env(safe-area-inset-bottom, 0px);
-      --sal: env(safe-area-inset-left, 0px);
-      --bg: #12131b;
-      --card: #1e2030;
-      --text: #f2f3f8;
-      --muted: #9095ad;
-      --accent: #ffc94d;
-      --accent-text: #2a2008;
-    }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html, body {
-      margin: 0; height: 100%; overflow: hidden;
-      background: radial-gradient(120% 70% at 50% 0%, #252840 0%, var(--bg) 65%) var(--bg);
-      color: var(--text);
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      -webkit-user-select: none; user-select: none;
-      -webkit-touch-callout: none;
-      overscroll-behavior: none;
-      touch-action: none;
-    }
-    body { position: fixed; inset: 0; }
-    #stage { position: fixed; inset: 0; display: block; touch-action: none; }
-    #probe {
-      position: fixed; visibility: hidden; pointer-events: none;
-      padding: var(--sat) var(--sar) var(--sab) var(--sal);
-    }
-    .icon-btn {
-      position: fixed; top: calc(var(--sat) + 10px); left: calc(var(--sal) + 12px);
-      width: 44px; height: 44px; border-radius: 14px; border: 0;
-      background: rgba(255,255,255,0.07); color: var(--text);
-      display: grid; place-items: center; cursor: pointer;
-    }
-    .icon-btn:active { background: rgba(255,255,255,0.15); }
-    .icon-btn svg { width: 22px; height: 22px; }
-    .mode-btn {
-      left: auto; right: calc(var(--sar) + 12px); width: auto; padding: 0 12px 0 10px;
-      display: flex; align-items: center; gap: 7px;
-      font: inherit; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums;
-    }
-    .mode-btn svg { width: 18px; height: 18px; }
-    .mode-btn .lvl { fill: currentColor; opacity: 0.25; }
-    .mode-btn .lvl.on { fill: var(--accent); opacity: 1; }
-
-    .overlay {
-      position: fixed; inset: 0; display: grid; place-items: center;
-      padding: 16px; background: rgba(8, 9, 14, 0.62);
-      opacity: 0; pointer-events: none; transition: opacity 220ms ease;
-    }
-    .overlay.show { opacity: 1; pointer-events: auto; }
-    .card {
-      max-height: 100%; overflow-y: auto;
-      width: min(340px, 100%); background: var(--card); border-radius: 22px;
-      padding: 26px 22px 22px; text-align: center;
-      box-shadow: 0 20px 60px rgba(0,0,0,0.45);
-      transform: translateY(14px) scale(0.97); transition: transform 260ms cubic-bezier(.2,.9,.3,1.2);
-    }
-    .overlay.show .card { transform: none; }
-    .card h2 { margin: 0 0 18px; font-size: 22px; font-weight: 700; }
-    .card p { margin: 0 0 22px; color: var(--muted); font-size: 15px; line-height: 1.4; }
-    .label { color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; }
-    .big { font-size: 52px; font-weight: 800; line-height: 1.1; margin: 2px 0 6px; font-variant-numeric: tabular-nums; }
-    .best-line { font-size: 17px; margin: 6px 0 24px; color: var(--muted); }
-    .best-line b { color: var(--text); font-variant-numeric: tabular-nums; }
-    .record {
-      display: none; margin: 0 auto 8px; padding: 5px 12px; width: max-content;
-      border-radius: 999px; background: var(--accent); color: var(--accent-text);
-      font-weight: 800; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase;
-    }
-    .record.show { display: block; }
-    .btn-row { display: flex; gap: 10px; }
-    .btn {
-      flex: 1; height: 52px; border: 0; border-radius: 16px; cursor: pointer;
-      font: inherit; font-size: 17px; font-weight: 700;
-      background: var(--accent); color: var(--accent-text);
-    }
-    .btn.secondary { background: rgba(255,255,255,0.08); color: var(--text); }
-    .btn:active { filter: brightness(0.9); }
-    .btn.narrow { flex: 0 0 96px; }
-
-    /* mode dialog */
-    .choice {
-      display: block; width: 100%; margin: 0 0 10px; padding: 14px 16px; text-align: left;
-      border: 2px solid transparent; border-radius: 16px; cursor: pointer;
-      background: rgba(255,255,255,0.06); color: var(--text); font: inherit;
-    }
-    .choice:active { background: rgba(255,255,255,0.12); }
-    .choice.current { border-color: var(--accent); }
-    .choice .name { display: block; font-size: 18px; font-weight: 800; }
-    .choice .desc { display: block; margin-top: 3px; color: var(--muted); font-size: 14px; line-height: 1.35; }
-    .choice .rec { display: block; margin-top: 6px; font-size: 14px; color: #ffd877; }
-    .choice .rec b { font-variant-numeric: tabular-nums; }
-    #modeNote { margin: 4px 0 16px; font-size: 14px; }
-  </style>
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <canvas id="stage"></canvas>
+  <canvas id="stage" tabindex="-1"></canvas>
+  <canvas id="fx2d"></canvas>
   <div id="probe"></div>
 
-  <button id="restartBtn" class="icon-btn" aria-label="Neues Spiel">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/>
-    </svg>
-  </button>
+  <div class="hud">
+    <!-- Top Controls -->
+    <div class="top-bar">
+      <div class="btn-cluster">
+        <button id="restartBtn" class="icon-btn" aria-label="Neues Spiel" title="Neues Spiel">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/>
+          </svg>
+        </button>
+        <button id="soundBtn" class="icon-btn" aria-label="Ton an/aus" title="Soundeffekte (M)">
+          <svg id="soundOnIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          </svg>
+          <svg id="soundOffIcon" style="display:none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <line x1="23" y1="9" x2="17" y2="15"/>
+            <line x1="17" y1="9" x2="23" y2="15"/>
+          </svg>
+        </button>
+        <button id="ambienceBtn" class="icon-btn" aria-label="Atmosphäre an/aus" title="Ambient-Klang">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18V5l12-2v13"/>
+            <circle cx="6" cy="18" r="3"/>
+            <circle cx="18" cy="16" r="3"/>
+          </svg>
+        </button>
+        <button id="helpBtn" class="icon-btn" aria-label="Anleitung" title="3D-Steuerung & Regeln (?)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.5-3 4"/>
+            <circle cx="12" cy="17.5" r="0.6" fill="currentColor"/>
+          </svg>
+        </button>
+      </div>
 
-  <button id="modeBtn" class="icon-btn mode-btn" aria-label="Spielmodus">
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <rect class="lvl" x="3" y="14" width="5" height="7" rx="1.5"/>
-      <rect class="lvl" x="9.5" y="9" width="5" height="12" rx="1.5"/>
-      <rect class="lvl" x="16" y="3" width="5" height="18" rx="1.5"/>
-    </svg>
-    <span id="modeLabel">8×8</span>
-  </button>
+      <div class="btn-cluster">
+        <button id="modeBtn" class="icon-btn mode-btn" aria-label="Spielmodus" title="Spielmodus wechseln">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect class="lvl" x="3" y="14" width="5" height="7" rx="1.5"/>
+            <rect class="lvl" x="9.5" y="9" width="5" height="12" rx="1.5"/>
+            <rect class="lvl" x="16" y="3" width="5" height="18" rx="1.5"/>
+          </svg>
+          <span id="modeLabel">4×4×4</span>
+        </button>
+      </div>
+    </div>
 
-  <div id="gameOver" class="overlay" role="dialog" aria-modal="true">
+    <!-- Center Score & Combo HUD -->
+    <div class="score-hud">
+      <div class="best-row">
+        <svg class="crown-svg" viewBox="0 0 24 18" aria-hidden="true">
+          <path d="M1 17V4.5L7 10L12 1L17 10L23 4.5V17H1Z"/>
+        </svg>
+        <span id="bestVal">0</span>
+        <span id="liveRecordBadge" class="live-record">Neuer Rekord!</span>
+      </div>
+      <div id="scoreVal">0</div>
+      <div class="sub-row">
+        <span id="modeSubtitle">Normal · 3D</span>
+        <span id="comboPill" class="combo-pill">
+          <span id="comboText">Streak 0 · 1×</span>
+          <span class="grace-pips" id="gracePips">
+            <span class="grace-pip on"></span>
+            <span class="grace-pip on"></span>
+            <span class="grace-pip on"></span>
+          </span>
+        </span>
+      </div>
+    </div>
+
+    <!-- Piece 3D Rotation & Height Bar -->
+    <div id="dockControls" class="dock-controls">
+      <div id="nearChips" class="near-chips" aria-label="Fast volle Wände"></div>
+      <div class="rail-strip">
+        <!-- Left Camera Orbit Rail -->
+        <div class="cam-rail interactive" aria-label="Kamera">
+          <button id="camLeftBtn" class="rail-btn" title="Kamera links drehen (Q)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>
+            </svg>
+            <span class="tiny-tag">Q</span>
+          </button>
+          <button id="camRightBtn" class="rail-btn" title="Kamera rechts drehen (E)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>
+            </svg>
+            <span class="tiny-tag">E</span>
+          </button>
+          <button id="camViewBtn" class="rail-btn" title="Perspektive wechseln (V)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/>
+              <path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>
+            </svg>
+            <span class="tiny-tag" id="camViewTag">ISO</span>
+          </button>
+        </div>
+
+        <!-- Right Layer X-Ray Scrubber Rail -->
+        <div id="layerRail" class="layer-rail interactive" aria-label="Höhenebene">
+          <span class="rail-title">Ebene</span>
+          <div id="layerList" class="layer-list"></div>
+          <button id="layerAutoBtn" class="layer-btn auto-btn active" title="Automatische Höhe (0)">AUTO</button>
+        </div>
+      </div>
+      <div id="actionBar" class="action-bar">
+        <div id="keepDots" class="keep-dots" aria-label="Gelegte Teile dieser Runde"></div>
+        <button id="rotYawBtn" class="act-btn" title="Alle Teile im Dock horizontal drehen (R)">
+          <span id="yawHint" aria-hidden="true">↻</span>
+          <span>Alle drehen</span>
+          <span class="kbd">R</span>
+        </button>
+        <button id="rotPitchBtn" class="act-btn" title="Alle Teile im Dock vertikal kippen (F)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v18"/><path d="M5 10l7-7 7 7"/><path d="M5 14l7 7 7-7"/>
+          </svg>
+          <span>Alle kippen</span>
+          <span class="kbd">F</span>
+        </button>
+        <button id="rotLockedBadge" class="rot-locked-badge" style="display:none" title="Im Modus Fix können Blöcke nicht gedreht oder gekippt werden">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="11" width="16" height="10" rx="2.5"/>
+            <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+          </svg>
+          <span>Drehen gesperrt</span>
+        </button>
+        <div class="act-sep"></div>
+        <button id="layerDownBtn" class="act-btn compact" title="Ebene tiefer (S / ↓)" aria-label="Ebene tiefer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 9l6 6 6-6"/>
+          </svg>
+        </button>
+        <button id="layerUpBtn" class="act-btn compact" title="Ebene höher (W / ↑)" aria-label="Ebene höher">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 15l-6-6-6 6"/>
+          </svg>
+        </button>
+      </div>
+      <div id="hintLine" class="hint-line">Teil ziehen oder antippen · Leeren Raum ziehen für Kamera</div>
+    </div>
+    <span id="keptTag" class="kept-tag" hidden>BLEIBT</span>
+  </div>
+
+  <!-- Game Over Dialog -->
+  <div id="gameOver" class="overlay" role="dialog" aria-modal="true" inert aria-hidden="true" aria-labelledby="gameOverTitle">
     <div class="card">
-      <h2>Keine Züge mehr</h2>
+      <h2 id="gameOverTitle">Keine Züge mehr</h2>
       <div class="record" id="goRecord">Neuer Rekord!</div>
       <div class="label">Punkte</div>
       <div class="big" id="goScore">0</div>
       <div class="best-line">Rekord <b id="goBest">0</b></div>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <span class="stat-val" id="goMoves">0</span>
+          <span class="stat-lbl">Züge</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-val" id="goPlanes">0</span>
+          <span class="stat-lbl">Ebenen</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-val" id="goCombo">0</span>
+          <span class="stat-lbl">Bester Streak</span>
+        </div>
+      </div>
       <div class="btn-row">
         <button class="btn secondary narrow" id="goMode">Modus</button>
         <button class="btn" id="goPlay">Nochmal spielen</button>
@@ -144,10 +192,11 @@
     </div>
   </div>
 
-  <div id="confirm" class="overlay" role="dialog" aria-modal="true">
+  <!-- Restart Confirmation -->
+  <div id="confirm" class="overlay" role="dialog" aria-modal="true" inert aria-hidden="true" aria-labelledby="confirmTitle">
     <div class="card">
-      <h2>Neues Spiel starten?</h2>
-      <p>Dein aktueller Punktestand geht verloren.</p>
+      <h2 id="confirmTitle">Neues Spiel starten?</h2>
+      <p>Dein aktueller Punktestand im 3D-Würfel geht verloren.</p>
       <div class="btn-row">
         <button class="btn secondary" id="cfCancel">Abbrechen</button>
         <button class="btn" id="cfOk">Neues Spiel</button>
@@ -155,30 +204,92 @@
     </div>
   </div>
 
-  <div id="modeDlg" class="overlay" role="dialog" aria-modal="true">
+  <!-- Mode Dialog -->
+  <div id="modeDlg" class="overlay" role="dialog" aria-modal="true" inert aria-hidden="true" aria-labelledby="modeDlgTitle">
     <div class="card">
-      <h2>Spielmodus</h2>
-      <button class="choice" data-mode="normal">
-        <span class="name">Normal</span>
-        <span class="desc">8×8 Felder, 3 Teile pro Runde, die bekannten Formen</span>
-        <span class="rec">Rekord <b id="rec-normal">0</b></span>
-      </button>
-      <button class="choice" data-mode="advanced">
-        <span class="name">Fortgeschritten</span>
-        <span class="desc">10×10 Felder, 4 Teile pro Runde, mehr und kniffligere Formen</span>
-        <span class="rec">Rekord <b id="rec-advanced">0</b></span>
-      </button>
-      <button class="choice" data-mode="hard">
-        <span class="name">Schwer</span>
-        <span class="desc">10×10 Felder, die schwierigsten Formen. Von 4 Teilen legst du 3, das vierte bleibt für die nächste Runde.</span>
-        <span class="rec">Rekord <b id="rec-hard">0</b></span>
-      </button>
-      <p id="modeNote">Ein Moduswechsel beendet das laufende Spiel.</p>
+      <h2 id="modeDlgTitle">3D-Spielmodus</h2>
+      <div class="mode-choices">
+        <button class="choice" data-mode="normal">
+          <span class="choice-head">
+            <span class="name">Normal</span>
+            <span class="badge">3 Teile · drehbar</span>
+          </span>
+          <span class="desc">64 Voxel, 3 drehbare 3D-Teile pro Runde. Räume volle 4×4-Ebenen in allen drei Raumachsen ab!</span>
+          <span class="rec">Rekord <b id="rec-normal">0</b></span>
+        </button>
+        <button class="choice" data-mode="fixed">
+          <span class="choice-head">
+            <span class="name">Fix (Ohne Drehen)</span>
+            <span class="badge">Drehung gesperrt</span>
+          </span>
+          <span class="desc">64 Voxel, 3 Teile pro Runde – ohne Drehen &amp; Kippen! Jede 3D-Form muss exakt so gelegt werden, wie sie kommt.</span>
+          <span class="rec">Rekord <b id="rec-fixed">0</b></span>
+        </button>
+        <button class="choice" data-mode="advanced">
+          <span class="choice-head">
+            <span class="name">Fortgeschritten</span>
+            <span class="badge">4 Teile · drehbar</span>
+          </span>
+          <span class="desc">125 Voxel, 4 Teile pro Runde, inklusive 3D-Treppen, Bögen, Kreuzen und Pentacubes.</span>
+          <span class="rec">Rekord <b id="rec-advanced">0</b></span>
+        </button>
+        <button class="choice" data-mode="hard">
+          <span class="choice-head">
+            <span class="name">Schwer</span>
+            <span class="badge">3 legen · 1 behalten</span>
+          </span>
+          <span class="desc">Die kniffligsten 3D-Formen. Von 4 Teilen legst du 3 – das vierte bleibt für die nächste Runde.</span>
+          <span class="rec">Rekord <b id="rec-hard">0</b></span>
+        </button>
+      </div>
+      <p id="modeNote">Beim Wechsel wird dein Spielstand für diesen Modus gespeichert.</p>
       <div class="btn-row"><button class="btn secondary" id="modeCancel">Abbrechen</button></div>
     </div>
   </div>
 
+  <!-- Help Dialog -->
+  <div id="helpDlg" class="overlay" role="dialog" aria-modal="true" inert aria-hidden="true" aria-labelledby="helpDlgTitle">
+    <div class="card">
+      <h2 id="helpDlgTitle">TetBreak 3D</h2>
+      <div class="help-list">
+        <div class="help-item">
+          <div class="help-icon">3D</div>
+          <div>
+            <b>In den Würfel bauen</b>
+            <span>Ziehe ein Teil aus dem Dock in den Würfel. Du kannst es auch antippen und dann auf ein Feld drücken. Beim Loslassen legst du es ab.</span>
+          </div>
+        </div>
+        <div class="help-item">
+          <div class="help-icon">✦</div>
+          <div>
+            <b>Ebenen in allen 3 Achsen</b>
+            <span>Sobald eine komplette Boden-Ebene (Y) oder vertikale Wand (X oder Z) gefüllt ist, explodiert sie! Kreuz-Clears geben enorme Boni.</span>
+          </div>
+        </div>
+        <div class="help-item">
+          <div class="help-icon">↻</div>
+          <div>
+            <b>360°-Kamera, 3D-Drehung &amp; Röntgenblick</b>
+            <span>Ziehe zum Drehen der Kamera, auch <b>unter den Würfel</b>. Mit zwei Fingern zoomst du. <b>Alle drehen (R)</b> und <b>Alle kippen (F)</b> bewegen das ganze Dock. Tippe auf eine Ebene oder eine fast volle Wand für den Röntgenblick.</span>
+          </div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn" id="helpClose">Verstanden, los geht's!</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="webglFallback" class="webgl-fallback">
+    <div class="card">
+      <h2>WebGL2 nicht verfügbar</h2>
+      <p>TetBreak 3D benötigt WebGL2 für die 3D-Darstellung. Bitte aktiviere Hardware-Beschleunigung in deinem Browser.</p>
+    </div>
+  </div>
+
   <script src="game-core.js"></script>
+  <script src="audio.js"></script>
+  <script src="renderer3d.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

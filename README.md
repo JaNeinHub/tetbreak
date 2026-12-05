@@ -1,10 +1,19 @@
-# TetBreak
+# TetBreak 3D Enhanced
 
-Ein kleines Block-Puzzle: Teile auf das 8×8-Feld legen, volle Reihen und Spalten abräumen, den eigenen Highscore knacken.
+Ein vollwertiges **3D-Block-Puzzle**: Dreidimensionale Polycubes direkt in einen schwebenden 3D-Würfel bauen, komplette 2D-Ebenen in **allen drei Raumachsen** (horizontale Böden `Y` sowie vertikale Wände `X` und `Z`) sprengen und den eigenen Highscore knacken.
 
-**Drei Spielmodi** (Knopf oben rechts), jeder mit eigenem Highscore:
-- **Normal:** 8×8 Felder, 3 Teile pro Runde.
-- **Fortgeschritten:** 10×10 Felder, 4 Teile pro Runde, dazu Fünfer-Teile und einige große Formen.
-- **Schwer:** 10×10 Felder, noch mehr knifflige Formen. Von 4 Teilen legst du 3, das vierte bleibt für die nächste Runde.
+## Features
+- **Echtes 3D-Gameplay:** Volumetrische Würfel-Arenen (`4×4×4` & `5×5×5`), dreh- und kippbare 3D-Polycubes, 360°-Orbit-Kamera, synchronisiertes 3D-Dock und Kristall-Röntgenblick für jede Höhenebene.
+- **Vier Spielmodi** (eigener Highscore pro Modus):
+  - **Normal (`4×4×4`):** 64 Voxel, 3 drehbare 3D-Teile pro Runde.
+  - **Fix (`4×4×4`, ohne Drehen):** 64 Voxel, 3 Teile pro Runde – Drehen und Kippen sind gesperrt; jede 3D-Form muss exakt so gelegt werden, wie sie erscheint.
+  - **Fortgeschritten (`5×5×5`):** 125 Voxel, 4 Teile pro Runde, komplexe 3D-Pentacubes, Treppen, Bögen und Kreuze.
+  - **Schwer (`5×5×5`):** 125 Voxel, die kniffligsten 3D-Formen. Von 4 Teilen legst du 3, das vierte bleibt für die nächste Runde.
+- **WebGL2 PBR + HDR-Bloom Engine:** Abgeschrägte 3D-Voxel mit Echtzeit-Ambient-Occlusion, holografischer Ebenen-Vorschau, 3D-Explosionspartikeln mit Bodenabprall und Schockwellen-Ringen — komplett ohne externe Abhängigkeiten, 100 % offlinefähig.
+- **Prozedurales Web-Audio-Sounddesign:** Taktiles Holz-/Keramik-Feedback mit höhenabhängiger Tonhöhe, Hall-Raumklang, harmonisch ansteigenden Combo-Arpeggien und optionalem reaktivem Ambient-Klang.
 
-**Spielen:** einfach die GitHub-Pages-Adresse dieses Repositorys im Handy-Browser öffnen und über das Browser-Menü zum Startbildschirm hinzufügen. Danach läuft das Spiel wie eine App, auch offline.
+## Steuerung
+- **Platzieren:** Teil aus dem 3D-Dock ziehen oder antippen & in den Würfel klicken.
+- **3D-Drehung:** `R` (horizontal drehen) · `F` (vertikal kippen) dreht alle Teile im 3D-Dock gleichzeitig (außer im Modus **Fix**).
+- **Kamera:** Leeren Raum frei in alle 360° ziehen – auch **unter den Würfel** (der Boden wird automatisch durchsichtig) · `Q` / `E` für 90°-Schritte · `V` für Perspektive (`ISO` / `HOCH` / `UNTEN` / `FRONT`).
+- **Höhenebene & Röntgenblick:** Mausrad · `W`/`S` oder `↑`/`↓` · `1`–`5` (`0` = Auto) oder über die `EBENE`-Leiste rechts.
